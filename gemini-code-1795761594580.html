@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In Your Basket — Interactive English Lesson</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --surface-alt: #f3f4f6;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #dc2626;
+    --accent-hover: #b91c1c;
+    --accent-soft: rgba(220, 38, 38, 0.08);
+    --accent-border: rgba(220, 38, 38, 0.25);
+    --success: #16a34a;
+    --success-bg: rgba(22, 163, 74, 0.1);
+    --error: #dc2626;
+    --error-bg: rgba(220, 38, 38, 0.1);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --radius: 12px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f0f11;
+    --surface: #18181b;
+    --surface-alt: #27272a;
+    --text: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --border: #2e2e32;
+    --accent: #ef4444;
+    --accent-hover: #f87171;
+    --accent-soft: rgba(239, 68, 68, 0.14);
+    --accent-border: rgba(239, 68, 68, 0.35);
+    --success: #22c55e;
+    --success-bg: rgba(34, 197, 94, 0.15);
+    --error: #ef4444;
+    --error-bg: rgba(239, 68, 68, 0.15);
+    --shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    padding-bottom: 60px;
+  }
+
+  /* Header */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    max-width: 1020px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge-bf {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-icon {
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .btn-icon:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-icon.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    max-width: 1020px;
+    margin: 20px auto 0;
+    padding: 0 24px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    border-color: var(--text-muted);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  /* Main Container */
+  main {
+    max-width: 1020px;
+    margin: 24px auto 0;
+    padding: 0 24px;
+  }
+
+  .section {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-num {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .teacher-hint {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+
+  body.practice-only .teacher-hint,
+  body.practice-only .theory-box {
+    display: none !important;
+  }
+
+  /* Brands Grid */
+  .brands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .brand-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+
+  .brand-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .brand-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.03em;
+  }
+
+  .brand-num {
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .brand-info {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    display: none;
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+  }
+
+  .brand-card.revealed .brand-info {
+    display: block;
+  }
+
+  /* Speaking Prompts */
+  .prompt-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .prompt-item {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--bg);
+  }
+
+  .prompt-idx {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 14px;
+    min-width: 18px;
+  }
+
+  /* Flashcards */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .flashcard {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 118px;
+  }
+
+  .flashcard:hover {
+    border-color: var(--accent);
+  }
+
+  .fc-word-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fc-word {
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .speak-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .speak-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .fc-back {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: none;
+  }
+
+  .flashcard.flipped .fc-back {
+    display: block;
+  }
+
+  .fc-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    opacity: 0.7;
+  }
+
+  .flashcard.flipped .fc-hint {
+    display: none;
+  }
+
+  /* Pronunciation Sorter */
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    min-height: 42px;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  .word-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .word-chip:hover {
+    border-color: var(--accent);
+  }
+
+  .word-chip.selected {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .word-chip.correct {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .word-chip.wrong {
+    background: var(--error-bg);
+    border-color: var(--error);
+    color: var(--error);
+  }
+
+  .buckets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 640px) {
+    .buckets { grid-template-columns: 1fr; }
+  }
+
+  .bucket {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--bg);
+    min-height: 140px;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+
+  .bucket:hover {
+    border-color: var(--accent);
+  }
+
+  .bucket-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .phoneme-badge {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+
+  .bucket-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* CH Odd-one-out */
+  .ch-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* Grammar Section */
+  .timeline-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 680px) {
+    .timeline-box { grid-template-columns: 1fr; }
+  }
+
+  .tense-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--bg);
+  }
+
+  .tense-title {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .dialogue-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    line-height: 2.1;
+    font-size: 15px;
+  }
+
+  .inline-input {
+    border: none;
+    border-bottom: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 2px 8px;
+    font-size: 15px;
+    font-weight: 600;
+    width: 115px;
+    border-radius: 4px 4px 0 0;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .inline-input:focus {
+    border-bottom-color: var(--accent);
+  }
+
+  .inline-input.correct {
+    border-bottom-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .inline-input.wrong {
+    border-bottom-color: var(--error);
+    background: var(--error-bg);
+    color: var(--error);
+  }
+
+  .exercise-row {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exercise-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  /* Reading & Beach Diagram */
+  .beach-visual {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 16px 0;
+  }
+
+  .stage-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stage-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .stage-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .article-text p {
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .gap-select {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--accent-border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 100%;
+  }
+
+  .gap-select.correct {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .gap-select.wrong {
+    border-color: var(--error);
+    background: var(--error-bg);
+    color: var(--error);
+  }
+
+  /* Plural Nouns Mini Grid */
+  .plural-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .plural-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .plural-item label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .plural-item input {
+    width: 100%;
+    text-align: left;
+  }
+
+  /* Action Bar */
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-secondary:hover {
+    color: var(--text);
+    border-color: var(--text-muted);
+  }
+
+  .feedback-msg {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .useful-phrases {
+    margin-top: 16px;
+    padding: 14px;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+
+  .useful-phrases summary {
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--accent);
+  }
+
+  .useful-phrases ul {
+    margin-top: 10px;
+    padding-left: 18px;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="badge-bf">Black Friday Edition</span>
+      <h1>In Your Basket</h1>
+    </div>
+    <div class="controls">
+      <button class="btn-icon" id="practiceModeBtn" title="Hide theory & teacher notes">
+        <span>🎯</span> Practice Only
+      </button>
+      <button class="btn-icon" id="themeToggleBtn" title="Switch Light / Dark mode">
+        <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs" role="tablist">
+  <button class="tab-btn active" data-tab="sec-1">1. Speaking & Vocabulary</button>
+  <button class="tab-btn" data-tab="sec-2">2. Pronunciation (c & ch)</button>
+  <button class="tab-btn" data-tab="sec-3">3. Grammar: Present Perfect vs Past Simple</button>
+  <button class="tab-btn" data-tab="sec-4">4. Reading: Retail Economics</button>
+</nav>
+
+<main>
+
+  <!-- SECTION 1: SPEAKING & VOCABULARY -->
+  <section id="sec-1" class="section active">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">1A</span> Global Chain Stores</h2>
+          <p class="subtitle">Click any brand card to reveal origin & category details during discussion.</p>
+        </div>
+      </div>
+
+      <div class="teacher-hint">
+        <strong>Warm-up / Black Friday angle:</strong> Ask the student which of these brands they check first during sales or Black Friday, and whether they prefer buying from them online or in-store.
+      </div>
+
+      <div class="brands-grid" id="brandsGrid"></div>
+
+      <ul class="prompt-list">
+        <li class="prompt-item"><span class="prompt-idx">1.</span><span>What do they sell?</span></li>
+        <li class="prompt-item"><span class="prompt-idx">2.</span><span>Do you know which country they started in?</span></li>
+        <li class="prompt-item"><span class="prompt-idx">3.</span><span>Do you have them in your country or city? If not, would you like to have them? Why (not)?</span></li>
+        <li class="prompt-item"><span class="prompt-idx">4.</span><span>Do you ever buy from their websites?</span></li>
+        <li class="prompt-item"><span class="prompt-idx">5.</span><span>What other big chain stores are there in your city?</span></li>
+        <li class="prompt-item"><span class="prompt-idx">6.</span><span>Which chain stores do you go to most often?</span></li>
+        <li class="prompt-item"><span class="prompt-idx">7.</span><span>Do you prefer shopping at chain stores or independent shops? Why?</span></li>
+      </ul>
+
+      <details class="useful-phrases">
+        <summary>Useful Phrases for Speaking (Click to expand)</summary>
+        <ul>
+          <li><strong>I’m a big fan of... / I rarely shop at...</strong></li>
+          <li><strong>I usually browse online first, then...</strong></li>
+          <li><strong>Independent boutiques feel more personal, whereas chain stores...</strong></li>
+          <li><strong>During sales like Black Friday, I tend to look for...</strong></li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">1B</span> Shopping Vocabulary Flashcards</h2>
+          <p class="subtitle">Key words from the lesson. Click a card to flip; click the speaker icon to hear pronunciation.</p>
+        </div>
+      </div>
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: PRONUNCIATION -->
+  <section id="sec-2" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">2A</span> How is <em>c</em> pronounced?</h2>
+          <p class="subtitle">Click a word below, then click the sound box (/k/ or /s/) where it belongs.</p>
+        </div>
+      </div>
+
+      <div class="theory-box teacher-hint">
+        <strong>Rule tip:</strong> The letter <strong>c</strong> is usually pronounced <strong>/s/</strong> before <em>e, i,</em> or <em>y</em> (e.g. <em>city, proceed, receipt</em>) and <strong>/k/</strong> before <em>a, o, u</em> or consonants.
+      </div>
+
+      <div class="word-bank" id="cWordBank"></div>
+
+      <div class="buckets">
+        <div class="bucket" data-sound="k">
+          <div class="bucket-header">
+            <span class="phoneme-badge">/k/</span>
+            <strong>key</strong>
+          </div>
+          <div class="bucket-items" id="bucket-k"></div>
+        </div>
+        <div class="bucket" data-sound="s">
+          <div class="bucket-header">
+            <span class="phoneme-badge">/s/</span>
+            <strong>snake</strong>
+          </div>
+          <div class="bucket-items" id="bucket-s"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkPronC">Check Answers</button>
+        <button class="btn-secondary" id="resetPronC">Reset</button>
+        <span class="feedback-msg" id="pronCFeedback"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">2B</span> How is <em>ch</em> pronounced?</h2>
+          <p class="subtitle">Usually <strong>ch</strong> is pronounced /tʃ/ (like <em>chair</em>). Click the <strong>2 words</strong> where <strong>ch</strong> is pronounced differently.</p>
+        </div>
+      </div>
+
+      <div class="ch-grid" id="chGrid"></div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkPronCh">Check Selection</button>
+        <button class="btn-secondary" id="resetPronCh">Reset</button>
+        <span class="feedback-msg" id="pronChFeedback"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: GRAMMAR -->
+  <section id="sec-3" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">3A</span> Present Perfect or Past Simple?</h2>
+          <p class="subtitle">Contrast general life experience with specific past moments.</p>
+        </div>
+      </div>
+
+      <div class="timeline-box theory-box">
+        <div class="tense-card">
+          <div class="tense-title">Present Perfect (have/has + V3)</div>
+          <p style="font-size: 13.5px;">Used to start a conversation about <strong>general experience</strong> or recent events without a finished time marker (<em>ever, never, recently</em>).</p>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">“Have you been to a chain store recently?”</p>
+        </div>
+        <div class="tense-card">
+          <div class="tense-title">Past Simple (V2 / did + V1)</div>
+          <p style="font-size: 13.5px;">Used for <strong>follow-up details</strong> when the time is specific or finished (<em>three weeks ago, yesterday, when, what</em>).</p>
+          <p style="font-size: 13px; color: var(--text-muted); margin-top: 6px;">“I went to H&M three weeks ago. I bought a skirt.”</p>
+        </div>
+      </div>
+
+      <h3 style="font-size: 15px; margin-bottom: 10px;">Complete Kate’s mini-interview:</h3>
+      <div class="dialogue-box">
+        <div><strong>A:</strong> <input class="inline-input" data-ans="Have" placeholder="1"> you <input class="inline-input" data-ans="been" placeholder="1b"> to a chain store recently?</div>
+        <div><strong>B:</strong> Yes, I <input class="inline-input" data-ans="have" placeholder="2">. I <input class="inline-input" data-ans="went" placeholder="3"> to H&M three weeks ago.</div>
+        <div><strong>A:</strong> And what <input class="inline-input" data-ans="did" placeholder="4"> you <input class="inline-input" data-ans="buy" placeholder="4b">?</div>
+        <div><strong>B:</strong> I <input class="inline-input" data-ans="bought" placeholder="5"> a skirt.</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkDialogue">Check Dialogue</button>
+        <button class="btn-secondary" id="resetDialogue">Reset</button>
+        <span class="feedback-msg" id="dialogueFeedback"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">3B</span> Have you ever...? (Past Participles)</h2>
+          <p class="subtitle">Complete the questions with the correct Past Participle (V3), then discuss the follow-up questions with your teacher.</p>
+        </div>
+      </div>
+
+      <div id="participleList"></div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkParticiples">Check Verbs</button>
+        <button class="btn-secondary" id="resetParticiples">Reset</button>
+        <span class="feedback-msg" id="participleFeedback"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: READING -->
+  <section id="sec-4" class="section">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">4A</span> The Story of the Ice Cream Sellers</h2>
+          <p class="subtitle">Why do competing shops cluster on the same street? Explore the interactive beach model and complete the text.</p>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Economic Model (Hotelling's Law) -->
+      <div class="beach-visual">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong style="font-size:14px;">Interactive Beach Simulation (1 km)</strong>
+          <div class="stage-controls">
+            <button class="stage-btn active" data-stage="1">Stage 1</button>
+            <button class="stage-btn" data-stage="2">Stage 2</button>
+            <button class="stage-btn" data-stage="3">Stage 3</button>
+            <button class="stage-btn" data-stage="4">Stage 4 (Result)</button>
+          </div>
+        </div>
+        <svg id="beachSvg" viewBox="0 0 800 150" width="100%" height="150" style="border-radius: 8px; display:block;">
+          <!-- Sea -->
+          <rect x="0" y="0" width="800" height="58" fill="#0ea5e9" opacity="0.85"/>
+          <text x="16" y="24" fill="#ffffff" font-size="12" font-weight="600" opacity="0.9">SEA (1,000m beach)</text>
+          <!-- Sand -->
+          <rect x="0" y="58" width="800" height="92" fill="#fde68a"/>
+          <!-- Zone Divider -->
+          <line id="zoneDivider" x1="400" y1="58" x2="400" y2="150" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,5" opacity="0"/>
+          <!-- Distance markers -->
+          <text x="12" y="140" fill="#78350f" font-size="11" font-weight="600">0m</text>
+          <text x="385" y="140" fill="#78350f" font-size="11" font-weight="600">500m</text>
+          <text x="755" y="140" fill="#78350f" font-size="11" font-weight="600">1000m</text>
+
+          <!-- George Cart -->
+          <g id="cartGeorge" transform="translate(400, 72)" style="transition: transform 0.4s ease;">
+            <rect x="-28" y="0" width="56" height="32" rx="6" fill="#1e3a8a"/>
+            <text x="0" y="20" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">GEORGE</text>
+          </g>
+
+          <!-- Georgina Cart -->
+          <g id="cartGeorgina" transform="translate(600, 72)" opacity="0" style="transition: all 0.4s ease;">
+            <rect x="-32" y="0" width="64" height="32" rx="6" fill="#dc2626"/>
+            <text x="0" y="20" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">GEORGINA</text>
+          </g>
+        </svg>
+        <p id="stageCaption" style="font-size:13px; color:var(--text-muted); margin-top:8px;">
+          <strong>Stage 1:</strong> George arrives alone and sets up at 500m (the exact middle). Customers walk at most 500m.
+        </p>
+      </div>
+
+      <div class="article-text">
+        <p style="color: var(--accent); font-weight: 600;">
+          Have you ever noticed that you often find the same kinds of shops together in the same street? Why are they together? Economics gives us one explanation...
+        </p>
+        <p>
+          Imagine a beach a kilometre long, full of sunbathers. The sun is shining, the sea is warm. An ice cream seller called George arrives. Where does he put his ice cream cart? Obviously,
+          <select class="gap-select" data-ans="B">
+            <option value="">— choose phrase 1 —</option>
+            <option value="A">A: she moves to the middle of the beach, too</option>
+            <option value="B">B: he puts it in the middle of the beach</option>
+            <option value="C">C: they divide the beach into two halves, A and B</option>
+            <option value="D">D: he goes back to the middle of the beach</option>
+          </select>,
+          where the sunbathers can easily walk to him and buy an ice cream.
+        </p>
+        <p>
+          Later that day, a second ice cream seller, Georgina, arrives. George and Georgina talk for a while and decide that the best solution is this:
+          <select class="gap-select" data-ans="C">
+            <option value="">— choose phrase 2 —</option>
+            <option value="A">A: she moves to the middle of the beach, too</option>
+            <option value="B">B: he puts it in the middle of the beach</option>
+            <option value="C">C: they divide the beach into two halves, A and B</option>
+            <option value="D">D: he goes back to the middle of the beach</option>
+          </select>,
+          and they each put their ice cream cart in the middle of their half.
+        </p>
+        <p>
+          In zone A of the beach the customers go to George, and in zone B they go to Georgina. This is good for the customers, because nobody needs to walk more than 250 metres for an ice cream. But George isn’t happy — he only has 50% of the customers that he had before. So
+          <select class="gap-select" data-ans="D">
+            <option value="">— choose phrase 3 —</option>
+            <option value="A">A: she moves to the middle of the beach, too</option>
+            <option value="B">B: he puts it in the middle of the beach</option>
+            <option value="C">C: they divide the beach into two halves, A and B</option>
+            <option value="D">D: he goes back to the middle of the beach</option>
+          </select>.
+        </p>
+        <p>
+          Zone A is now bigger than zone B, and George has more customers and makes more money, but some of his customers need to walk 500 metres to get their ice cream. Of course, Georgina sees what George has done, and now she isn’t happy — she’s going to lose money. So
+          <select class="gap-select" data-ans="A">
+            <option value="">— choose phrase 4 —</option>
+            <option value="A">A: she moves to the middle of the beach, too</option>
+            <option value="B">B: he puts it in the middle of the beach</option>
+            <option value="C">C: they divide the beach into two halves, A and B</option>
+            <option value="D">D: he goes back to the middle of the beach</option>
+          </select>,
+          and gets 50% of the customers again.
+        </p>
+        <div style="background: var(--surface-alt); padding: 14px 18px; border-radius: 8px; font-size: 14px;">
+          <strong>The result is this:</strong>
+          <ul style="margin: 6px 0 6px 18px;">
+            <li>George and Georgina end up next to each other.</li>
+            <li>They both get 50% of the customers.</li>
+            <li>More customers need to walk further for an ice cream.</li>
+          </ul>
+          <span style="color: var(--accent); font-weight: 700;">So what’s good for businesses isn’t always good for customers.</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkReading">Check Article</button>
+        <button class="btn-secondary" id="resetReading">Reset</button>
+        <span class="feedback-msg" id="readingFeedback"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2><span class="section-num">4B</span> Irregular Plurals (-f / -fe → -ves) & Wrap-up Discussion</h2>
+          <p class="subtitle">From the text: <em>two halves</em> → singular: <em>a half</em>. Write the plural form of these nouns:</p>
+        </div>
+      </div>
+
+      <div class="plural-grid" id="pluralGrid"></div>
+
+      <div class="actions">
+        <button class="btn-primary" id="checkPlurals">Check Plurals</button>
+        <button class="btn-secondary" id="resetPlurals">Reset</button>
+        <span class="feedback-msg" id="pluralFeedback"></span>
+      </div>
+
+      <div style="margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);">
+        <strong style="display:block; margin-bottom: 10px;">Final Discussion:</strong>
+        <ul class="prompt-list">
+          <li class="prompt-item"><span class="prompt-idx">•</span><span>Are there any streets or malls with lots of the same kinds of shops where you live?</span></li>
+          <li class="prompt-item"><span class="prompt-idx">•</span><span>Do you think it’s a good or bad thing for shoppers? Have you ever travelled a long way to go to a specific shop? Why?</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // --- Speech Synthesis Helper ---
+  function speakText(text, e) {
+    if (e) e.stopPropagation();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-GB';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    } else {
+      alert('Audio pronunciation is not supported in this browser.');
+    }
+  }
+
+  // --- Theme & Practice Mode ---
+  const htmlEl = document.documentElement;
+  const themeBtn = document.getElementById('themeToggleBtn');
+  const themeIcon = document.getElementById('themeIcon');
+  const themeLabel = document.getElementById('themeLabel');
+
+  themeBtn.addEventListener('click', () => {
+    const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+    htmlEl.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeIcon.textContent = isDark ? '🌙' : '☀️';
+    themeLabel.textContent = isDark ? 'Dark' : 'Light';
+  });
+
+  const practiceBtn = document.getElementById('practiceModeBtn');
+  practiceBtn.addEventListener('click', () => {
+    document.body.classList.toggle('practice-only');
+    practiceBtn.classList.toggle('active');
+  });
+
+  // --- Navigation Tabs ---
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // --- Section 1A: Brands Data ---
+  const brands = [
+    { num: 1, name: 'ZARA', origin: 'Spain (1975)', sells: 'Fast-fashion clothing & accessories' },
+    { num: 2, name: 'Apple', origin: 'USA (1976)', sells: 'Consumer electronics, smartphones, laptops' },
+    { num: 3, name: 'TOPSHOP', origin: 'UK (1964)', sells: 'Fashion clothing, shoes, and make-up' },
+    { num: 4, name: 'THE BODY SHOP', origin: 'UK (1976)', sells: 'Cosmetics, skin care, and perfumes' },
+    { num: 5, name: 'H&M', origin: 'Sweden (1947)', sells: 'Affordable clothing for men, women & kids' },
+    { num: 6, name: 'NIKE', origin: 'USA (1964)', sells: 'Sportswear, footwear, and athletic gear' },
+    { num: 7, name: 'IKEA', origin: 'Sweden (1943)', sells: 'Ready-to-assemble furniture & home goods' },
+    { num: 8, name: 'UNIQLO', origin: 'Japan (1949)', sells: 'Casual wear and functional basics' }
+  ];
+
+  const brandsGrid = document.getElementById('brandsGrid');
+  brands.forEach(b => {
+    const el = document.createElement('div');
+    el.className = 'brand-card';
+    el.innerHTML = `
+      <div class="brand-top">
+        <span>${b.name}</span>
+        <span class="brand-num">#${b.num}</span>
+      </div>
+      <div class="brand-info">
+        <div><strong>Origin:</strong> ${b.origin}</div>
+        <div><strong>Sells:</strong> ${b.sells}</div>
+      </div>
+    `;
+    el.addEventListener('click', () => el.classList.toggle('revealed'));
+    brandsGrid.appendChild(el);
+  });
+
+  // --- Section 1B: Vocabulary Flashcards ---
+  const vocabItems = [
+    { word: 'chain store', def: 'One of a group of shops owned by the same company.', ex: 'H&M and Zara are global chain stores.' },
+    { word: 'receipt', def: 'Paper or digital proof that you paid for something (silent p: /rɪˈsiːt/).', ex: 'Keep your receipt in case you want to return it.' },
+    { word: 'checkout', def: 'The place in a shop or online where you pay.', ex: 'There was a long queue at the supermarket checkout.' },
+    { word: 'changing rooms', def: 'Area in a clothes shop where you try clothes on.', ex: 'Excuse me, where are the changing rooms?' },
+    { word: 'auction', def: 'A public sale where items go to the highest bidder.', ex: 'I bought a vintage watch at an online auction.' },
+    { word: 'shop assistant', def: 'A person whose job is to serve customers in a shop.', ex: 'Ask a shop assistant if they have your size.' },
+    { word: 'account', def: 'An arrangement with a shop or website to buy/pay.', ex: 'Log in to your account to track your basket.' },
+    { word: 'cash machine', def: 'ATM; a machine that gives out money.', ex: 'I need to stop at a cash machine first.' }
+  ];
+
+  const vocabGrid = document.getElementById('vocabGrid');
+  vocabItems.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    card.innerHTML = `
+      <div>
+        <div class="fc-word-row">
+          <span class="fc-word">${item.word}</span>
+          <button class="speak-btn" title="Listen" onclick="speakText('${item.word}', event)">🔊</button>
+        </div>
+        <div class="fc-hint">Click to see meaning & example</div>
+      </div>
+      <div class="fc-back">
+        <div style="color:var(--text); margin-bottom:4px;">${item.def}</div>
+        <div style="font-style:italic;">“${item.ex}”</div>
+      </div>
+    `;
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    vocabGrid.appendChild(card);
+  });
+
+  // --- Section 2A: Pronunciation C Sorter ---
+  const cWords = [
+    { word: 'account', sound: 'k' },
+    { word: 'auction', sound: 'k' },
+    { word: 'city', sound: 's' },
+    { word: 'click', sound: 'k' },
+    { word: 'clothes', sound: 'k' },
+    { word: 'credit card', sound: 'k' },
+    { word: 'customer', sound: 'k' },
+    { word: 'proceed', sound: 's' },
+    { word: 'receipt', sound: 's' },
+    { word: 'shopping centre', sound: 's' }
+  ];
+
+  let selectedChip = null;
+  const cWordBank = document.getElementById('cWordBank');
+  const bucketK = document.getElementById('bucket-k');
+  const bucketS = document.getElementById('bucket-s');
+
+  function initPronC() {
+    cWordBank.innerHTML = '';
+    bucketK.innerHTML = '';
+    bucketS.innerHTML = '';
+    selectedChip = null;
+    document.getElementById('pronCFeedback').textContent = '';
+
+    cWords.forEach(item => {
+      const chip = document.createElement('div');
+      chip.className = 'word-chip';
+      chip.dataset.word = item.word;
+      chip.dataset.sound = item.sound;
+      chip.innerHTML = `<span>${item.word}</span> <span style="font-size:11px; opacity:0.7;" onclick="speakText('${item.word}', event)">🔊</span>`;
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (chip.parentElement !== cWordBank) {
+          cWordBank.appendChild(chip);
+          chip.classList.remove('correct', 'wrong', 'selected');
+          return;
+        }
+        document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('selected'));
+        selectedChip = chip;
+        chip.classList.add('selected');
+      });
+      cWordBank.appendChild(chip);
+    });
+  }
+
+  document.querySelectorAll('.bucket').forEach(bucket => {
+    bucket.addEventListener('click', () => {
+      if (selectedChip) {
+        const targetContainer = bucket.querySelector('.bucket-items');
+        selectedChip.classList.remove('selected', 'correct', 'wrong');
+        targetContainer.appendChild(selectedChip);
+        selectedChip = null;
+      }
+    });
+  });
+
+  document.getElementById('checkPronC').addEventListener('click', () => {
+    let correct = 0;
+    const total = cWords.length;
+    [bucketK, bucketS].forEach(container => {
+      const expected = container.id === 'bucket-k' ? 'k' : 's';
+      container.querySelectorAll('.word-chip').forEach(chip => {
+        chip.classList.remove('correct', 'wrong');
+        if (chip.dataset.sound === expected) {
+          chip.classList.add('correct');
+          correct++;
+        } else {
+          chip.classList.add('wrong');
+        }
+      });
+    });
+    const fb = document.getElementById('pronCFeedback');
+    fb.textContent = `Score: ${correct} / ${total}`;
+    fb.style.color = correct === total ? 'var(--success)' : 'var(--accent)';
+  });
+
+  document.getElementById('resetPronC').addEventListener('click', initPronC);
+  initPronC();
+
+  // --- Section 2B: CH Pronunciation ---
+  const chWords = [
+    { word: 'changing rooms', odd: false, note: '/tʃ/' },
+    { word: 'cheap', odd: false, note: '/tʃ/' },
+    { word: 'checkout', odd: false, note: '/tʃ/' },
+    { word: 'chemist’s', odd: true, note: '/k/' },
+    { word: 'choose', odd: false, note: '/tʃ/' },
+    { word: 'cash machine', odd: true, note: '/ʃ/' }
+  ];
+
+  const chGrid = document.getElementById('chGrid');
+  function initPronCh() {
+    chGrid.innerHTML = '';
+    document.getElementById('pronChFeedback').textContent = '';
+    chWords.forEach(item => {
+      const btn = document.createElement('div');
+      btn.className = 'word-chip';
+      btn.dataset.odd = item.odd;
+      btn.dataset.note = item.note;
+      btn.innerHTML = `<span>${item.word}</span> <span style="font-size:11px; opacity:0.7;" onclick="speakText('${item.word}', event)">🔊</span>`;
+      btn.addEventListener('click', () => {
+        btn.classList.remove('correct', 'wrong');
+        btn.classList.toggle('selected');
+      });
+      chGrid.appendChild(btn);
+    });
+  }
+
+  document.getElementById('checkPronCh').addEventListener('click', () => {
+    let correct = 0;
+    chGrid.querySelectorAll('.word-chip').forEach(chip => {
+      const isOdd = chip.dataset.odd === 'true';
+      const isSelected = chip.classList.contains('selected');
+      chip.classList.remove('selected', 'correct', 'wrong');
+      if (isOdd && isSelected) {
+        chip.classList.add('correct');
+        correct++;
+      } else if (!isOdd && isSelected) {
+        chip.classList.add('wrong');
+      }
+    });
+    const fb = document.getElementById('pronChFeedback');
+    fb.textContent = correct === 2
+      ? 'Spot on! chemist’s = /k/, cash machine = /ʃ/.'
+      : 'Hint: Look for one /k/ sound and one /ʃ/ sound.';
+    fb.style.color = correct === 2 ? 'var(--success)' : 'var(--accent)';
+  });
+
+  document.getElementById('resetPronCh').addEventListener('click', initPronCh);
+  initPronCh();
+
+  // --- Section 3A: Dialogue Check ---
+  document.getElementById('checkDialogue').addEventListener('click', () => {
+    const inputs = document.querySelectorAll('.dialogue-box .inline-input');
+    let score = 0;
+    inputs.forEach(inp => {
+      const val = inp.value.trim().toLowerCase();
+      const ans = inp.dataset.ans.toLowerCase();
+      inp.classList.remove('correct', 'wrong');
+      if (val === ans) {
+        inp.classList.add('correct');
+        score++;
+      } else {
+        inp.classList.add('wrong');
+      }
+    });
+    const fb = document.getElementById('dialogueFeedback');
+    fb.textContent = `Score: ${score} / ${inputs.length}`;
+    fb.style.color = score === inputs.length ? 'var(--success)' : 'var(--accent)';
+  });
+
+  document.getElementById('resetDialogue').addEventListener('click', () => {
+    document.querySelectorAll('.dialogue-box .inline-input').forEach(inp => {
+      inp.value = '';
+      inp.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('dialogueFeedback').textContent = '';
+  });
+
+  // --- Section 3B: Participles ---
+  const participleExercises = [
+    {
+      num: 1,
+      html: `Have you ever <input class="inline-input" data-ans="bought" placeholder="(buy)"> or <input class="inline-input" data-ans="sold" placeholder="(sell)"> anything on eBay or a similar website? <em>What did you buy or sell?</em>`
+    },
+    {
+      num: 2,
+      html: `Have you ever <input class="inline-input" data-ans="bought" placeholder="(buy)"> something online and had a problem with it? <em>What was it? What did you do?</em>`
+    },
+    {
+      num: 3,
+      html: `Have you ever <input class="inline-input" data-ans="got|gotten" placeholder="(get)"> to the supermarket checkout and then found you didn’t have enough money? <em>What did you do?</em>`
+    },
+    {
+      num: 4,
+      html: `Have you ever <input class="inline-input" data-ans="lost" placeholder="(lose)"> a bank card? <em>Where did you lose it? Did you get it back?</em>`
+    },
+    {
+      num: 5,
+      html: `Have you ever <input class="inline-input" data-ans="tried" placeholder="(try)"> to take something back to a shop without the receipt? <em>Did they change it?</em>`
+    },
+    {
+      num: 6,
+      html: `Have you ever <input class="inline-input" data-ans="had" placeholder="(have)"> an argument with a shop assistant? <em>What was it about?</em>`
+    }
+  ];
+
+  const pList = document.getElementById('participleList');
+  participleExercises.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'exercise-row';
+    row.innerHTML = `<strong style="color:var(--accent); margin-right:6px;">${item.num}.</strong> ${item.html}`;
+    pList.appendChild(row);
+  });
+
+  document.getElementById('checkParticiples').addEventListener('click', () => {
+    const inputs = pList.querySelectorAll('.inline-input');
+    let score = 0;
+    inputs.forEach(inp => {
+      const val = inp.value.trim().toLowerCase();
+      const valid = inp.dataset.ans.toLowerCase().split('|');
+      inp.classList.remove('correct', 'wrong');
+      if (valid.includes(val)) {
+        inp.classList.add('correct');
+        score++;
+      } else {
+        inp.classList.add('wrong');
+      }
+    });
+    const fb = document.getElementById('participleFeedback');
+    fb.textContent = `Score: ${score} / ${inputs.length}`;
+    fb.style.color = score === inputs.length ? 'var(--success)' : 'var(--accent)';
+  });
+
+  document.getElementById('resetParticiples').addEventListener('click', () => {
+    pList.querySelectorAll('.inline-input').forEach(inp => {
+      inp.value = '';
+      inp.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('participleFeedback').textContent = '';
+  });
+
+  // --- Section 4A: Interactive Beach Simulation ---
+  const stages = {
+    1: {
+      georgeX: 400,
+      georginaX: 600,
+      georginaOp: 0,
+      divX: 400,
+      divOp: 0,
+      caption: 'Stage 1: George arrives alone and sets up at 500m (the exact middle). Customers walk at most 500m.'
+    },
+    2: {
+      georgeX: 200,
+      georginaX: 600,
+      georginaOp: 1,
+      divX: 400,
+      divOp: 1,
+      caption: 'Stage 2: Fair split! George at 250m (Zone A), Georgina at 750m (Zone B). Max walk for any customer: 250m.'
+    },
+    3: {
+      georgeX: 400,
+      georginaX: 600,
+      georginaOp: 1,
+      divX: 500,
+      divOp: 1,
+      caption: 'Stage 3: George moves back to the middle (500m) to capture more than 50% of customers. Zone A grows larger.'
+    },
+    4: {
+      georgeX: 362,
+      georginaX: 438,
+      georginaOp: 1,
+      divX: 400,
+      divOp: 1,
+      caption: 'Stage 4 (Nash Equilibrium): Georgina moves to the middle too. Both sit side-by-side with 50% share, but customers walk further.'
+    }
+  };
+
+  document.querySelectorAll('.stage-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.stage-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const s = stages[btn.dataset.stage];
+      document.getElementById('cartGeorge').setAttribute('transform', `translate(${s.georgeX}, 72)`);
+      const g2 = document.getElementById('cartGeorgina');
+      g2.setAttribute('transform', `translate(${s.georginaX}, 72)`);
+      g2.setAttribute('opacity', s.georginaOp);
+      const div = document.getElementById('zoneDivider');
+      div.setAttribute('x1', s.divX);
+      div.setAttribute('x2', s.divX);
+      div.setAttribute('opacity', s.divOp);
+      document.getElementById('stageCaption').textContent = s.caption;
+    });
+  });
+
+  // Reading Gap Check
+  document.getElementById('checkReading').addEventListener('click', () => {
+    const selects = document.querySelectorAll('.gap-select');
+    let score = 0;
+    selects.forEach(sel => {
+      sel.classList.remove('correct', 'wrong');
+      if (sel.value === sel.dataset.ans) {
+        sel.classList.add('correct');
+        score++;
+      } else {
+        sel.classList.add('wrong');
+      }
+    });
+    const fb = document.getElementById('readingFeedback');
+    fb.textContent = `Score: ${score} / ${selects.length}`;
+    fb.style.color = score === selects.length ? 'var(--success)' : 'var(--accent)';
+  });
+
+  document.getElementById('resetReading').addEventListener('click', () => {
+    document.querySelectorAll('.gap-select').forEach(sel => {
+      sel.value = '';
+      sel.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('readingFeedback').textContent = '';
+  });
+
+  // --- Section 4B: Irregular Plurals ---
+  const plurals = [
+    { sing: 'leaf', plur: 'leaves' },
+    { sing: 'life', plur: 'lives' },
+    { sing: 'knife', plur: 'knives' },
+    { sing: 'shelf', plur: 'shelves' },
+    { sing: 'wife', plur: 'wives' }
+  ];
+
+  const pluralGrid = document.getElementById('pluralGrid');
+  plurals.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'plural-item';
+    div.innerHTML = `
+      <label>one <strong>${p.sing}</strong> → two...</label>
+      <input class="inline-input" data-ans="${p.plur}" placeholder="plural">
+    `;
+    pluralGrid.appendChild(div);
+  });
+
+  document.getElementById('checkPlurals').addEventListener('click', () => {
+    const inputs = pluralGrid.querySelectorAll('.inline-input');
+    let score = 0;
+    inputs.forEach(inp => {
+      inp.classList.remove('correct', 'wrong');
+      if (inp.value.trim().toLowerCase() === inp.dataset.ans) {
+        inp.classList.add('correct');
+        score++;
+      } else {
+        inp.classList.add('wrong');
+      }
+    });
+    const fb = document.getElementById('pluralFeedback');
+    fb.textContent = `Score: ${score} / ${inputs.length}`;
+    fb.style.color = score === inputs.length ? 'var(--success)' : 'var(--accent)';
+  });
+
+  document.getElementById('resetPlurals').addEventListener('click', () => {
+    pluralGrid.querySelectorAll('.inline-input').forEach(inp => {
+      inp.value = '';
+      inp.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('pluralFeedback').textContent = '';
+  });
+</script>
+</body>
+</html>
